@@ -294,6 +294,8 @@ jobs:
             GITHUB_REPOSITORY_OWNER=${{ env.nwchem_repo_owner }}
             UBUNTU_TAG=${{ env.ubuntu_tag }}
             ARMCI_NETWORK=${{ matrix.armci_network }}
+          secrets: |
+            github_token=${{ secrets.GITHUB_TOKEN }}
       - name: load and test image
         if:  env.push == 'true'
         run: |

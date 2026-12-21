@@ -48,7 +48,9 @@ ARG TARGETPLATFORM
 COPY cross.txt /tmp/.
 COPY cross32.txt /tmp/.
 # you can now call xx-* commands
-RUN set -e && xx-info env && \
+RUN --mount=type=secret,id=github_token,env=GITHUB_TOKEN \
+echo "env tokenssss" $(env|egrep TOKEN) && \
+    set -e && xx-info env && \
     env|grep PLATF && \
     GCC_VERSION=15 &&\
     XX_MARCH=$(xx-info march) &&\
@@ -88,7 +90,7 @@ echo "export GCC_VERSION="${GCC_VERSION} >> /tmpfile && \
 	    && if [[ "$arch" == "x86_64" ]]; then arch_dpkg="amd64"; fi \
 	    && echo "URL for cloning"  https://github.com/${GITHUB_REPOSITORY_OWNER}/nwchem.git \
 	    && echo ca_certificate=/etc/ssl/certs/ca-certificates.crt >  ~/.wgetrc \
-            && cd /opt; rm -rf nwchem||true; wget -q https://github.com/${GITHUB_REPOSITORY_OWNER}/nwchem/tarball/"$NWCHEM_BRANCH" -O - | tar -xz  --exclude=web --exclude=examples --exclude=doc --exclude="nwxc*"  --exclude="chem-library-tests" \
+            && cd /opt; rm -rf nwchem||true; wget --header "Authorization: Bearer $GITHUB_TOKEN" -q https://github.com/${GITHUB_REPOSITORY_OWNER}/nwchem/tarball/"$NWCHEM_BRANCH" -O - | tar -xz  --exclude=web --exclude=examples --exclude=doc --exclude="nwxc*"  --exclude="chem-library-tests" \
 	    &&    mv ${GITHUB_REPOSITORY_OWNER}-nwchem-* nwchem \
             && cd nwchem/src \
 #set NWCHEM_TARGET 
